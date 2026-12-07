@@ -1,0 +1,47 @@
+# --- Secrets: never commit (see AGENTS.md) -------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+key.properties
+service-account*.json
+google-services.json
+GoogleService-Info.plist
+firebase_options.dart
+
+# --- OS and editors ------------------------------------------------------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+*.iml
+.vscode/
+
+# --- Dart / Flutter ------------------------------------------------------------------------
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+coverage/
+
+# --- Gradle / Kotlin (Android) -------------------------------------------------------------
+.gradle/
+.kotlin/
+
+# --- Rust ----------------------------------------------------------------------------------
+target/
+
+# --- Node ----------------------------------------------------------------------------------
+node_modules/
+dist/
+*.log
+npm-debug.log*
+
+# --- Claude Code: personal settings only (shared skills in .claude/skills are committed) ----
+.claude/settings.local.json

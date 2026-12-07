@@ -1,0 +1,63 @@
+# Platform notes
+
+Copied from MASTER_PROMPT §7 and kept current. Add the date when you verify or change a rule.
+
+## Android
+
+- targetSdk **36** (Google Play requirement since 31 August 2026), minSdk **26**. Prepare for
+  targetSdk 37: local-network access is blocked by default there and needs the
+  `ACCESS_LOCAL_NETWORK` runtime permission (mDNS, NSD and local sockets included).
+- Verified 2026-12-08:
+  - Play: new apps and updates must target API 36+ (an extension to 1 Nov 2026 was available);
+    existing apps must target 35+ to stay visible to new users on newer Android versions.
+    Source: https://developer.android.com/google/play/requirements/target-sdk
+  - Android 17 local network protection: enforced for targetSdk 37+; permission
+    `ACCESS_LOCAL_NETWORK` (runtime); apps targeting < 37 get an implicit grant. IPs obtained through
+    `NsdManager#resolveService` do not need the permission. Denied TCP connects usually time out.
+    Test toggle: `adb shell am compat disable RESTRICT_LOCAL_NETWORK <package>`.
+    Source: https://developer.android.com/privacy-and-security/local-network-permission
+  - The SDK repository already ships `platforms;android-37.x` (Android 17) and `build-tools;37.0.0`;
+    we compile and target 36 for now. Installed: `platforms;android-36`, `build-tools;36.1.0`,
+    `platform-tools`.
+- MediaProjection: consent per session; the consent result is single-use; one `createVirtualDisplay`
+  per projection; foreground service type `mediaProjection` plus `FOREGROUND_SERVICE_MEDIA_PROJECTION`;
+  projection stops when the device locks (15 QPR1+); a status-bar chip shows that sharing is on.
+- AccessibilityService: show a prominent in-app disclosure and get consent before sending the user to
+  Settings; never set `isAccessibilityTool=true`; detect Android 17 Advanced Protection Mode and fall
+  back to view-only with an explanation.
+- Discovery: hold a `WifiManager.MulticastLock` (with `CHANGE_WIFI_MULTICAST_STATE`) for UDP
+  multicast; NSD through `bonsoir`.
+- Clipboard reads are limited to the focused app or the default IME (Android 10+).
+- Distribution: Android developer verification also covers sideloaded apps (global rollout from
+  2027), so register the package name early.
+
+## Windows
+
+- PerMonitorV2 DPI manifest (the Flutter runner template already declares it). `SendInput` is subject
+  to UIPI, so elevated windows and UAC need the SYSTEM host engine (MASTER_PROMPT §6.6). SendSAS
+  requires a service or uiAccess.
+- The installer adds inbound firewall rules (LAN port, mDNS) for the Private profile; warn the user
+  when the network is set to Public.
+- A virtual microphone needs a virtual audio driver. Shipping our own kernel driver needs an EV
+  certificate and Microsoft attestation signing (later, optional).
+- Unsigned builds trigger SmartScreen warnings; Microsoft Artifact Signing for individuals is limited
+  to the US and Canada.
+
+### Windows development machine (verified 2026-12-08)
+
+- Flutter Windows builds need Visual Studio 2022 (or Build Tools) with the "Desktop development with
+  C++" workload. Rust's MSVC target needs the same linker.
+- Flutter plugins on Windows need symlink support: enable **Developer Mode** (Settings → System →
+  For developers), otherwise `flutter pub get` fails once the app depends on a plugin.
+- Long paths (`LongPathsEnabled`) are off by default; keep build paths short or enable them.
+- `tools/bootstrap-admin.ps1` does all three (needs an elevated PowerShell).
+
+## Future platforms (design for them now)
+
+- macOS: ScreenCaptureKit + CGEvent; Screen Recording and Accessibility permissions; recurring
+  screen-recording re-approval prompts.
+- Linux: X11 (XShm/XTest) first; Wayland through xdg-desktop-portal ScreenCast + RemoteDesktop (user
+  consent, restore tokens) and libei for input.
+- iOS: controller plus view-only host through a ReplayKit Broadcast Upload Extension (50 MB memory
+  limit, so use hardware H.264 and downscale); no remote input.
+- Browser viewer: plain browser WebRTC can reuse the same signaling (controller only).
