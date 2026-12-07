@@ -16,6 +16,9 @@ concurrency:
 env:
   # Keep in step with tools/bootstrap.ps1 and memory/MEMORY.md.
   FLUTTER_VERSION: 3.50.2
+  # = flutter.ndkVersion of the pinned Flutter; pre-installed because Flutter's Gradle plugin may fail
+  # to auto-install it through the deprecated sdkmanager wrapper.
+  ANDROID_NDK_VERSION: 28.2.13676358
 
 # Third-party actions are pinned to full commit SHAs (comment = release tag).
 jobs:
@@ -62,6 +65,8 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      - name: Install the pinned NDK
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${ANDROID_NDK_VERSION}" > /dev/null
       - run: flutter pub get
       - name: Build release APKs (one per ABI)
         working-directory: apps/client

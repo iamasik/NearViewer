@@ -46,7 +46,8 @@ $Pins = [ordered]@{
   # Package names use the Android CLI syntax (slashes), not the old sdkmanager syntax (semicolons).
   # The NDK must match flutter.ndkVersion of the pinned Flutter: Flutter's Gradle plugin cannot
   # auto-install it through the deprecated sdkmanager wrapper (it splits "ndk;<version>").
-  AndroidPackages  = @('platform-tools', 'platforms/android-36', 'build-tools/36.1.0', 'ndk/28.2.13676358')
+  # build-tools 36.0.0 is the default of AGP 9.3.1 (the Flutter 3.50.2 template).
+  AndroidPackages  = @('platform-tools', 'platforms/android-36', 'build-tools/36.0.0', 'ndk/28.2.13676358')
   NodeVersion      = '26.14.0'
   NodeSha256       = '3a86e25cddbf8d669289f91130c59ba6b0d4a0f4726a5a1d85f26ea50806920c'
   RustToolchain    = '1.100.1'

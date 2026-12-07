@@ -17,8 +17,12 @@ Copied from MASTER_PROMPT §7 and kept current. Add the date when you verify or 
     Test toggle: `adb shell am compat disable RESTRICT_LOCAL_NETWORK <package>`.
     Source: https://developer.android.com/privacy-and-security/local-network-permission
   - The SDK repository already ships `platforms;android-37.x` (Android 17) and `build-tools;37.0.0`;
-    we compile and target 36 for now. Installed: `platforms;android-36`, `build-tools;36.1.0`,
-    `platform-tools`.
+    we compile and target 36 for now. Installed: `platforms/android-36`, `build-tools/36.0.0`
+    (AGP 9.3.1 default; 36.1.0 also present), `ndk/28.2.13676358` (= `flutter.ndkVersion`),
+    `platform-tools` 37.0.3.
+  - cmdline-tools 24 replaced `sdkmanager` with the Android CLI (`android.exe`; package names use
+    slashes: `android --no-metrics sdk install ndk/28.2.13676358`). Flutter's Gradle plugin still
+    calls the deprecated `sdkmanager` wrapper and cannot auto-install the NDK, so pre-install it.
 - MediaProjection: consent per session; the consent result is single-use; one `createVirtualDisplay`
   per projection; foreground service type `mediaProjection` plus `FOREGROUND_SERVICE_MEDIA_PROJECTION`;
   projection stops when the device locks (15 QPR1+); a status-bar chip shows that sharing is on.
