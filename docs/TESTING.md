@@ -40,7 +40,16 @@ Windows ↔ Android emulator; real phones; server WebSocket tests.
 | Metric | Budget | Result | Date |
 |---|---|---|---|
 | Windows installer size | ≤ 40 MB | — | — |
-| Android arm64 APK size | ≤ 35 MB | — | — |
+| Android arm64 APK size | ≤ 35 MB | 15.7 MB (P0 empty app baseline, no WebRTC yet) | 2026-12-08 |
 | Idle RAM desktop / Android | ≤ 120 MB / ≤ 100 MB | — | — |
 | Idle CPU | ~0% | — | — |
 | LAN glass-to-glass latency, 1080p30 | ≤ 100 ms | — | — |
+
+### Size baselines
+
+- 2026-12-08, P0 empty app, `flutter build apk --release --split-per-abi` (Flutter 3.50.2):
+  arm64-v8a 15.7 MB, armeabi-v7a 13.4 MB, x86_64 16.9 MB. In the arm64 APK, `libflutter.so` is
+  11.1 MB and `libapp.so` (AOT Dart: framework, material_ui, Riverpod, go_router) is 4.5 MB, both stored
+  uncompressed (AGP default, page-aligned for direct mmap). P14 option: `useLegacyPackaging = true`
+  compresses native libs in the APK (smaller file, but they are extracted on install). flutter_webrtc
+  will add its own libwebrtc per ABI, so track this number in every phase that adds native code.

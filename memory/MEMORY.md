@@ -6,6 +6,8 @@ Updated: 2026-12-08 · Phase P00 · next Step 0.7 (after session P00-S1)
 - Client `apps/client` (Flutter, package `setu`, applicationId `com.example.setu`): empty home screen
   (en/bn), footer = protocol version + capability count. Analyze clean, 4 widget tests green, Android
   debug APK builds. Windows build blocked: no Visual Studio Build Tools yet.
+- Size baseline: release arm64 APK 15.7 MB (libflutter.so 11.1 MB + libapp.so 4.5 MB, stored
+  uncompressed); budget 35 MB; WebRTC will add more (docs/TESTING.md).
 - `packages/setu_protocol` (Envelope `{v,t,...fields}`, `kProtocolVersion = 1`) and
   `packages/setu_platform_interface` (`SetuPlatform`, `SetuCapabilities`, deny by default): 22 tests.
 - `server/signaling`: `GET /health` → 200 `{"status":"ok"}` on Node 26 locally and in Docker
