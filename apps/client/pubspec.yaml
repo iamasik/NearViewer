@@ -1,0 +1,32 @@
+name: setu
+description: "Setu: lightweight cross-platform remote desktop."
+publish_to: none
+version: 0.1.0+1
+resolution: workspace
+
+environment:
+  sdk: ^3.14.2
+
+# Every dependency needs an ADR in docs/DECISIONS.md (size, license, maintenance, platforms).
+# Shared code imports only setu_protocol and setu_platform_interface, never setu_<os> packages.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.1.5
+  intl: any
+  material_ui: ^1.1.0
+  setu_platform_interface:
+    path: ../../packages/setu_platform_interface
+  setu_protocol:
+    path: ../../packages/setu_protocol
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  generate: true

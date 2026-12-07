@@ -1,0 +1,14 @@
+name: setu_platform_interface
+description: Interfaces and capability flags for Setu's platform-specific code. Pure Dart; implementations live in setu_<os> packages.
+version: 0.1.0
+publish_to: none
+resolution: workspace
+
+environment:
+  sdk: ^3.14.2
+
+dependencies:
+  plugin_platform_interface: ^2.1.8
+
+dev_dependencies:
+  test: ^1.25.0

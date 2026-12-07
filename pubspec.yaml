@@ -1,0 +1,15 @@
+# Pub workspace root for the Setu monorepo (not a real package). One resolution and one
+# pubspec.lock for every Dart package. Run `flutter pub get` here (or in any member).
+name: setu_workspace
+publish_to: none
+
+environment:
+  sdk: ^3.14.2
+
+workspace:
+  - apps/client
+  - packages/setu_protocol
+  - packages/setu_platform_interface
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
