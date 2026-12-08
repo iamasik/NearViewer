@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Normal permission (granted at install, no prompt): lets the app hold a Wi-Fi multicast
+         lock so mDNS and the UDP discovery fallback receive packets (P1, PLATFORM_NOTES.md). -->
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+</manifest>

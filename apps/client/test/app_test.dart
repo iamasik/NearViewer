@@ -11,13 +11,41 @@ import 'package:setu_platform_interface/setu_platform_interface.dart';
 import 'package:setu_protocol/setu_protocol.dart';
 
 final class _FakePlatform extends SetuPlatform {
+  _FakePlatform([this.caps = SetuCapabilities.none]);
+
+  final SetuCapabilities caps;
+
   @override
   String get platformId => 'fake';
 
   @override
-  Future<SetuCapabilities> capabilities() async =>
-      const SetuCapabilities(screenCapture: true, inputInjection: true);
+  Future<SetuCapabilities> capabilities() async => caps;
 }
+
+final class _FailingPlatform extends SetuPlatform {
+  @override
+  String get platformId => 'failing';
+
+  @override
+  Future<SetuCapabilities> capabilities() =>
+      Future.error(StateError('plugin not registered'));
+}
+
+/// What setu_windows reports on a PC with two monitors.
+const _windowsCaps = SetuCapabilities(
+  screenCapture: true,
+  inputInjection: true,
+  multiMonitor: true,
+  lanDiscovery: true,
+  displayCount: 2,
+);
+
+/// What setu_android reports on a phone before P4 (no accessibility service yet).
+const _androidCaps = SetuCapabilities(
+  screenCapture: true,
+  lanDiscovery: true,
+  displayCount: 1,
+);
 
 final class _FakeCore implements SetuCore {
   @override
@@ -45,7 +73,8 @@ Future<void> _pumpApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
-        if (platform != null) setuPlatformProvider.overrideWithValue(platform),
+        // Always a fake: the real plugins have no native side in widget tests.
+        setuPlatformProvider.overrideWithValue(platform ?? _FakePlatform()),
         setuCoreProvider.overrideWith(
           (ref) => core != null ? core() : Future.value(_FakeCore()),
         ),
@@ -95,12 +124,78 @@ void main() {
   });
 
   testWidgets('footer counts the platform capabilities', (tester) async {
-    await _pumpApp(tester, platform: _FakePlatform());
+    await _pumpApp(
+      tester,
+      platform: _FakePlatform(
+        const SetuCapabilities(screenCapture: true, inputInjection: true),
+      ),
+    );
 
     expect(
       _textOf(tester, 'home-footer'),
       'Protocol v$kProtocolVersion · 2 platform features',
     );
+  });
+
+  testWidgets(
+    'a PC lists capture, input, its displays and discovery',
+    variant: TargetPlatformVariant.only(TargetPlatform.windows),
+    (tester) async {
+      await _pumpApp(
+        tester,
+        platform: _FakePlatform(_windowsCaps),
+        size: const Size(1280, 800),
+      );
+
+      expect(find.text('This PC'), findsOneWidget);
+      expect(find.text('Supports'), findsOneWidget);
+      for (final label in [
+        'Screen capture',
+        'Remote input',
+        '2 displays',
+        'Nearby discovery',
+      ]) {
+        expect(find.text(label), findsOneWidget, reason: label);
+      }
+      expect(find.byIcon(Icons.mouse_outlined), findsOneWidget);
+      expect(
+        _textOf(tester, 'home-footer'),
+        'Protocol v$kProtocolVersion · 4 platform features',
+      );
+      // The chips' entrance ran once and stopped.
+      expect(tester.binding.hasScheduledFrame, isFalse);
+    },
+  );
+
+  testWidgets('a phone hides what it does not support yet', (tester) async {
+    await _pumpApp(tester, platform: _FakePlatform(_androidCaps));
+
+    expect(find.text('Screen capture'), findsOneWidget);
+    expect(find.text('Nearby discovery'), findsOneWidget);
+    expect(find.text('Remote input'), findsNothing);
+    expect(find.textContaining('display'), findsNothing);
+    expect(
+      _textOf(tester, 'home-footer'),
+      'Protocol v$kProtocolVersion · 2 platform features',
+    );
+  });
+
+  testWidgets('no chips when the device reports nothing', (tester) async {
+    await _pumpApp(tester);
+
+    expect(find.byKey(const Key('capability-chips')), findsNothing);
+    expect(find.text('Supports'), findsNothing);
+  });
+
+  testWidgets('stays usable when the platform probe fails', (tester) async {
+    await _pumpApp(tester, platform: _FailingPlatform());
+
+    expect(find.byKey(const Key('capability-chips')), findsNothing);
+    expect(
+      _textOf(tester, 'home-footer'),
+      'Protocol v$kProtocolVersion · no platform features',
+    );
+    expect(find.text(Brand.name), findsOneWidget);
   });
 
   testWidgets('shows the greeting from the native core', (tester) async {
@@ -136,9 +231,14 @@ void main() {
   });
 
   testWidgets('respects reduce motion', (tester) async {
-    await _pumpApp(tester, reduceMotion: true);
+    await _pumpApp(
+      tester,
+      platform: _FakePlatform(_androidCaps),
+      reduceMotion: true,
+    );
 
     expect(tester.binding.hasScheduledFrame, isFalse);
     expect(find.text('Nearby on Wi-Fi'), findsOneWidget);
+    expect(find.text('Screen capture'), findsOneWidget);
   });
 }

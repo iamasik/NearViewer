@@ -9,7 +9,8 @@ environment:
 
 # Every dependency needs an ADR in docs/DECISIONS.md (size, license, maintenance, platforms).
 # Shared code imports only setu_protocol, setu_platform_interface and setu_core, never setu_<os>
-# packages.
+# packages. The setu_<os> packages are listed only so Flutter builds them and registers their
+# dartPluginClass as SetuPlatform.instance before main() runs.
 dependencies:
   flutter:
     sdk: flutter
@@ -25,6 +26,10 @@ dependencies:
     path: ../../packages/setu_platform_interface
   setu_protocol:
     path: ../../packages/setu_protocol
+  setu_android:
+    path: ../../packages/setu_android
+  setu_windows:
+    path: ../../packages/setu_windows
 
 dev_dependencies:
   flutter_test:

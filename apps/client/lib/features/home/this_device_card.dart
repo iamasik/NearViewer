@@ -4,11 +4,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/theme.dart';
 import '../../core/native/core_providers.dart';
+import '../../core/platform/platform_providers.dart';
 import '../../core/ui/motion.dart';
 import '../../l10n/generated/app_localizations.dart';
+import 'capability_chips.dart';
 
-/// "This PC" / "This phone" card: what this device is and whether the secure core is ready.
-/// The ID and one-time code from the design join this card in later phases (P5, P6).
+/// "This PC" / "This phone" card: what this device is, whether the secure core is ready, and
+/// what the platform package reports it supports. The ID and one-time code from the design join
+/// this card in later phases (P5, P6).
 class ThisDeviceCard extends ConsumerWidget {
   /// Creates the card.
   const ThisDeviceCard({super.key});
@@ -19,6 +22,8 @@ class ThisDeviceCard extends ConsumerWidget {
     final nv = NvColors.of(context);
     final text = Theme.of(context).textTheme;
     final status = ref.watch(coreStatusProvider);
+    // A failed probe shows no chips (the footer then counts none); features stay hidden.
+    final capabilities = ref.watch(capabilitiesProvider).value;
 
     return Card(
       child: Padding(
@@ -65,24 +70,40 @@ class ThisDeviceCard extends ConsumerWidget {
                 _ => const SizedBox(width: double.infinity),
               },
             ),
+            AnimatedSize(
+              duration: Motion.medium,
+              curve: Motion.enter,
+              alignment: Alignment.topLeft,
+              child: capabilities == null || capabilities.supported.isEmpty
+                  ? const SizedBox(width: double.infinity)
+                  : Padding(
+                      padding: const EdgeInsets.only(top: 16),
+                      child: CapabilityChips(
+                        key: const Key('capability-chips'),
+                        capabilities: capabilities,
+                        desktop: _isDesktop,
+                      ),
+                    ),
+            ),
           ],
         ),
       ),
     );
   }
 
+  static bool get _isDesktop => switch (defaultTargetPlatform) {
+    TargetPlatform.windows ||
+    TargetPlatform.linux ||
+    TargetPlatform.macOS => true,
+    TargetPlatform.android ||
+    TargetPlatform.iOS ||
+    TargetPlatform.fuchsia => false,
+  };
+
   String _deviceLabel(BuildContext context, AppLocalizations l10n) {
-    switch (defaultTargetPlatform) {
-      case TargetPlatform.windows ||
-          TargetPlatform.linux ||
-          TargetPlatform.macOS:
-        return l10n.thisPc;
-      case TargetPlatform.android ||
-          TargetPlatform.iOS ||
-          TargetPlatform.fuchsia:
-        final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
-        return tablet ? l10n.thisTablet : l10n.thisPhone;
-    }
+    if (_isDesktop) return l10n.thisPc;
+    final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
+    return tablet ? l10n.thisTablet : l10n.thisPhone;
   }
 }
 

@@ -337,6 +337,17 @@ Goal: … | Done: … | Files: … | Decisions: … | Problems: … | Next: …
 | P14 Performance | Measure size, CPU, RAM and latency against section 2; hardware H.264 where available (a Windows Media Foundation encoder only if CPU is over budget); adaptive FPS; strip unused ABIs and assets | The report in docs/TESTING.md meets the budgets |
 | P15 Release | Inno Setup installer (service, firewall), optional code signing, small self-updater (signed manifest), Android release signing and developer verification, privacy policy, server hardening, final README | Clean-machine install, upgrade and uninstall tests pass on Windows 10, Windows 11 and Android |
 
+**Fast track (the user's priority, 2026-12-08; ADR-0016).** Right after P0, build a usable
+"phone controls my Windows PC" path first: on the same Wi-Fi, then from anywhere. It takes the needed
+slices of P1–P6 (manual IP + discovery, LAN session, Windows capture, Windows input from the phone,
+access password through a vetted PAKE in `setu_core`, online mode by ID) plus "Start with Windows"
+(per-user, at sign-in; the pre-sign-in service stays P12) and local installers in `installers/`
+(gitignored). Online mode runs on Cloudflare Workers + Durable Objects (signaling, WebSocket
+Hibernation) and Cloudflare Realtime TURN instead of the VPS stack; the Node server and the Compose
+deploy remain the self-hosting option. Afterwards the phases continue with their remaining parts.
+Security rules (section 2) apply to the fast track in full: deny by default, host banner with
+one-tap disconnect, no hand-rolled crypto.
+
 **Backlog (docs/ROADMAP.md):** macOS, Linux, iOS (controller + view-only host), browser viewer, Wake-on-LAN, virtual display for headless PCs, webcam passthrough, local session recording, remote terminal, type-to-speak, our own signed virtual mic driver, device groups.
 
 ## 11. Testing

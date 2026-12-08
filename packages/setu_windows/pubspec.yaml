@@ -1,0 +1,35 @@
+name: setu_windows
+description: "Windows implementation of setu_platform_interface: C++/Win32 probes reached through Pigeon."
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.14.2
+  # Desktop plugins need a Flutter lower bound of 2.11+ for their dartPluginClass to register.
+  flutter: ">=3.50.0"
+
+# Every dependency needs an ADR in docs/DECISIONS.md (ADR-0015 for Pigeon).
+dependencies:
+  flutter:
+    sdk: flutter
+  # The generated Pigeon code imports package:meta; the Flutter SDK pins its version.
+  meta: any
+  setu_platform_interface:
+    path: ../setu_platform_interface
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # Code generator only (never shipped). Regenerate: dart run pigeon --input pigeons/messages.dart
+  pigeon: 30.0.4
+
+flutter:
+  plugin:
+    # There is no app-facing package: the app talks to setu_platform_interface directly and only
+    # lists this package as a dependency so Flutter builds and registers it.
+    implements: setu_platform_interface
+    platforms:
+      windows:
+        pluginClass: SetuWindowsPluginCApi
+        dartPluginClass: SetuWindows

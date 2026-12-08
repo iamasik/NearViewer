@@ -58,6 +58,12 @@ jobs:
       - name: Test setu_core (Dart API through the real native library)
         working-directory: packages/setu_core
         run: dart test
+      - name: Test setu_windows (Dart side, Pigeon channel mocked)
+        working-directory: packages/setu_windows
+        run: flutter test
+      - name: Test setu_android (Dart side, Pigeon channel mocked)
+        working-directory: packages/setu_android
+        run: flutter test
       - name: Test client
         working-directory: apps/client
         run: flutter test

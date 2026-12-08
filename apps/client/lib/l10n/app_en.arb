@@ -52,5 +52,30 @@
   "homeNearbyTitle": "Nearby on Wi-Fi",
   "@homeNearbyTitle": {
     "description": "Title of the home section that lists devices found on the local network."
+  },
+  "capabilitiesTitle": "Supports",
+  "@capabilitiesTitle": {
+    "description": "Caption above the chips that list what the current device supports (screen capture, remote input, displays, nearby discovery)."
+  },
+  "capabilityScreenCapture": "Screen capture",
+  "@capabilityScreenCapture": {
+    "description": "Chip: this device can capture its screen for sharing."
+  },
+  "capabilityRemoteInput": "Remote input",
+  "@capabilityRemoteInput": {
+    "description": "Chip: this device can receive mouse, touch and keyboard input from a remote controller."
+  },
+  "capabilityDisplays": "{count, plural, =1{1 display} other{{count} displays}}",
+  "@capabilityDisplays": {
+    "description": "Chip: number of displays (monitors) this computer can share.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "capabilityNearbyDiscovery": "Nearby discovery",
+  "@capabilityNearbyDiscovery": {
+    "description": "Chip: this device can find and announce itself to devices on the same local network."
   }
 }

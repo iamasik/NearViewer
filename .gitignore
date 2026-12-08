@@ -34,6 +34,10 @@ coverage/
 .gradle/
 .kotlin/
 
+# --- Ready-to-install builds (APK, Windows installer): local only, never committed ----------
+installers/*
+!installers/README.md
+
 # --- Rust ----------------------------------------------------------------------------------
 target/
 

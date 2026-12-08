@@ -53,6 +53,8 @@ if (-not $SkipDart) {
   Invoke-Check 'test setu_protocol' 'packages/setu_protocol' { dart test }
   Invoke-Check 'test setu_platform_interface' 'packages/setu_platform_interface' { dart test }
   Invoke-Check 'test setu_core' 'packages/setu_core' { dart test }
+  Invoke-Check 'test setu_windows' 'packages/setu_windows' { flutter test }
+  Invoke-Check 'test setu_android' 'packages/setu_android' { flutter test }
   Invoke-Check 'test client' 'apps/client' { flutter test }
 }
 

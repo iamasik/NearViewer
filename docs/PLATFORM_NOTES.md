@@ -51,7 +51,12 @@ Store and platform standards we follow from the start (so publishing never needs
   Settings; never set `isAccessibilityTool=true`; detect Android 17 Advanced Protection Mode and fall
   back to view-only with an explanation.
 - Discovery: hold a `WifiManager.MulticastLock` (with `CHANGE_WIFI_MULTICAST_STATE`) for UDP
-  multicast; NSD through `bonsoir`.
+  multicast; NSD through `bonsoir`. `setu_android` declares that permission (normal, granted at
+  install, no prompt) since step 0.8 and reports `lanDiscovery` when Wi-Fi, `WifiManager` and the
+  permission are present.
+- Capability probes (`setu_android`, step 0.8): MediaProjection = the system service exists;
+  remote input = our own package declares an `AccessibilityService` (queried with `setPackage`, so
+  no package-visibility `<queries>` entry is needed). No probe prompts or starts anything.
 - Clipboard reads are limited to the focused app or the default IME (Android 10+).
 - Distribution: Android developer verification also covers sideloaded apps (global rollout from
   2027), so register the package name early.
@@ -67,6 +72,14 @@ Store and platform standards we follow from the start (so publishing never needs
   certificate and Microsoft attestation signing (later, optional).
 - Unsigned builds trigger SmartScreen warnings; Microsoft Artifact Signing for individuals is limited
   to the US and Canada.
+- Capability probes (`setu_windows`, step 0.8): screen capture = DXGI Desktop Duplication (an
+  output attached to the desktop exposes `IDXGIOutput1`); remote input = the process runs on the
+  interactive window station (`WSF_VISIBLE`; a LocalSystem service in session 0 reports false and
+  needs the P12 host engine); displays = `GetSystemMetrics(SM_CMONITORS)`; discovery = an adapter
+  other than loopback/tunnel without `IP_ADAPTER_NO_MULTICAST`. Links only system libraries
+  (`dxgi`, `iphlpapi`). C++ in plugins builds with `/W4 /WX` and without exceptions
+  (`apply_standard_settings`); `winsock2.h` must precede `windows.h`, so Win32 networking code
+  lives in its own translation unit, away from the Flutter headers.
 
 ### Windows development machine (verified 2026-12-08)
 

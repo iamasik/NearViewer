@@ -11,6 +11,8 @@ workspace:
   - packages/setu_protocol
   - packages/setu_platform_interface
   - packages/setu_core
+  - packages/setu_windows
+  - packages/setu_android
 
 dev_dependencies:
   flutter_lints: ^6.0.0

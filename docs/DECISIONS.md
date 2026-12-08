@@ -147,3 +147,55 @@ No native code is added, so APK/installer impact is small; P14 measures it.
 - **Consequences:** The bn widget tests were removed; `buildSetuTheme(bengali: true)` keeps the
   Bengali line heights ready. Design previews are exported to `docs/design/`; the app adopts each
   screen of the design in the phase that makes it real (unsupported parts stay hidden).
+
+## ADR-0015 · Federated platform plugins through Pigeon 30 (2026-12-08)
+- **Context:** MASTER_PROMPT §3 puts OS features in federated plugins (`setu_windows` C++/Win32,
+  `setu_android` Kotlin) behind the pure Dart `setu_platform_interface` (ADR-0007). Hand-written
+  method channels are stringly typed on three sides; the Flutter 3.50 plugin template itself now
+  generates a Pigeon API.
+- **Decision:** Pigeon **30.0.4** (latest stable, 2026-11-17; publisher flutter.dev; BSD-3; 160/160
+  pub points; releases every few weeks) as a dev dependency of each plugin, pinned exactly.
+  Definitions in `pigeons/messages.dart`; generated Dart, C++ and Kotlin are committed. No
+  app-facing package: the app imports only `setu_platform_interface` and lists `setu_windows` and
+  `setu_android` as dependencies so Flutter builds them and its generated registrant calls their
+  `dartPluginClass` (`SetuWindows` / `SetuAndroid`), which sets `SetuPlatform.instance` before
+  `main()`. Both declare `implements: setu_platform_interface` and `flutter: ">=3.50.0"`: for
+  desktop, flutter_tools 3.50 accepts a plugin's own Dart class only with `implements` or a
+  Flutter lower bound of 2.11+ (`_isEligibleDartSelfImpl`). Kotlin namespace and package
+  `setu.platform.android` and C++ namespace `setu_windows` carry no brand (rule 11).
+- **Dependencies:** Runtime: none new (`meta`, pinned by the Flutter SDK, for the generated
+  code). Pigeon brings `analyzer`, `code_builder`, `dart_style` and friends at dev time only.
+  Windows links the system `dxgi.lib` and `iphlpapi.lib` (nothing to ship, rule 9). Android adds
+  the install-time permission `CHANGE_WIFI_MULTICAST_STATE` (needed for discovery in P1 anyway).
+- **Size:** `setu_windows_plugin.dll` 1.0 MB in debug builds; release size in docs/TESTING.md.
+  The Android plugin is a few Kotlin classes.
+- **Consequences:** After editing a definition run `dart run pigeon --input pigeons/messages.dart`
+  in that package and commit the output; a Pigeon upgrade means regenerating both packages. The
+  Dart side is tested with `flutter test` in each package (fake API plus a round trip through the
+  real Pigeon channel and codec). The native probes are checked on devices; native unit tests
+  (gtest, JUnit) wait until the probes contain logic worth testing, because the template wires
+  them to an example app we do not keep.
+
+## ADR-0016 · Fast track to phone-controls-PC; online mode on Cloudflare (2026-12-08)
+- **Context:** The user needs a working "phone controls my PC" system within days: on the local
+  Wi-Fi and from another place, plus "Start with Windows" so the PC is reachable after a restart.
+  The user asked to run the public part on Cloudflare Workers. MASTER_PROMPT §3 planned a Node
+  server on a VPS because plain serverless functions drop long WebSockets.
+- **Decision:** After P0 (finished by step 0.9), run the fast-track steps FT1–FT6 in PROGRESS.md
+  before the remaining phase work (MASTER_PROMPT §10 "Fast track"). Autostart now = per-user
+  `HKCU\...\Run` entry toggled in Settings (starts at sign-in, no admin); the pre-sign-in
+  LocalSystem service stays P12 (user's choice, option A now and B later). Online mode = a
+  Cloudflare Worker with one Durable Object per device ID for signaling over WebSockets with the
+  Hibernation API (long-lived sockets, no duration billing while idle), plus Cloudflare Realtime
+  TURN with short-lived credentials minted by the Worker; STUN at `stun.cloudflare.com`.
+- **Limits checked 2026-12-08** (developers.cloudflare.com): Durable Objects on the Free plan use
+  the SQLite backend; 100,000 requests per day including WebSocket messages, 13,000 GB-s duration
+  per day, 5 GB storage; up to 32,768 hibernatable WebSockets per object. TURN: first 1,000 GB per
+  month free (shared with the SFU), then USD 0.05 per GB of egress. A `workers.dev` subdomain needs
+  no domain purchase. Heartbeats must stay sparse (WebSocket auto-response for pings) so that a
+  few devices stay far below the daily request limit.
+- **Consequences:** Needs the user's free Cloudflare account; `wrangler login` and the TURN key are
+  done by the user, and secrets live in Worker secrets, never in git. The Worker gets its own ADR
+  for wrangler and dependencies when FT5 starts. The Node signaling server stays for self-hosting
+  and tests. Security work needed for internet exposure (access password via a vetted PAKE,
+  host banner, one-tap disconnect) moves into the fast track instead of waiting for P5.

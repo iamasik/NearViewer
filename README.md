@@ -10,17 +10,19 @@ passwords. The brand and its domain (`nearviewer.com`) are placeholders: see
 
 ## Status
 
-**Phase 0, Foundation: in progress** (see [PROGRESS.md](PROGRESS.md)).
+**Phase 0, Foundation: almost done; next is the fast track "phone controls PC"** (LAN first, then
+from anywhere; see [PROGRESS.md](PROGRESS.md)).
 
 | Piece | State |
 |---|---|
-| Flutter client (Windows + Android), English UI, home in the Figma design language | ✅ runs on Windows and Android; 7 widget tests |
+| Flutter client (Windows + Android), English UI, home in the Figma design language | ✅ runs on Windows and Android; 11 widget tests |
 | Rust core `setu_core` through flutter_rust_bridge 2.13 (Native Assets) | ✅ greets on Windows and Android (16 KB aligned); Rust + Dart tests |
 | App icon, splash, brand ([docs/BRAND.md](docs/BRAND.md)) | ✅ "N Bridge" icon (adaptive + themed on Android, multi-size on Windows) |
 | `setu_protocol`, `setu_platform_interface` (pure Dart) | ✅ tested |
 | Signaling server `GET /health` (Node 26, Fastify) | ✅ tested locally and in Docker |
-| CI (GitHub Actions: Dart, Rust, Android, Windows, server, Docker) | written; first run on the next push |
-| Platform plugins (`setu_windows`, `setu_android`) | next step (0.8) |
+| CI (GitHub Actions: Dart, Rust, Android, Windows, server, Docker) | first run: server + Docker green, Rust toolchain step to fix (FT1) |
+| Platform plugins `setu_windows` (C++), `setu_android` (Kotlin) through Pigeon | ✅ real capability probes shown as "Supports" chips; Dart tests |
+| Fast track: Start with Windows, installers, LAN control, online mode (Cloudflare) | planned FT1–FT6 |
 
 Platforms now: Windows 10/11 (x64) and Android 8.0 to 17. Planned: macOS, Linux, iOS, browser
 viewer (support matrix in [docs/PLATFORM_NOTES.md](docs/PLATFORM_NOTES.md)).
@@ -29,7 +31,7 @@ viewer (support matrix in [docs/PLATFORM_NOTES.md](docs/PLATFORM_NOTES.md)).
 
 | Windows 10 | Android 16 (emulator, 16 KB pages) |
 |---|---|
-| ![Windows home](docs/screenshots/windows-home.png) | ![Android home](docs/screenshots/android-home.png) |
+| ![Windows home](docs/screenshots/windows-home-capabilities.png) | ![Android home](docs/screenshots/android-home-capabilities.png) |
 
 Design (Figma "App interface", target for the coming phases):
 [Android home](docs/design/android_home.png) · [Windows home](docs/design/windows_home.png) ·

@@ -7,6 +7,7 @@
 | All local checks | `powershell -NoProfile -ExecutionPolicy Bypass -File tools\check.ps1` | dev machine |
 | Dart format + analyze | `dart format --output=none --set-exit-if-changed …`, `flutter analyze` | workspace root |
 | Pure Dart packages | `dart test` | `packages/setu_protocol`, `packages/setu_platform_interface` |
+| Platform plugins (Dart side, Pigeon channel mocked) | `flutter test` | `packages/setu_windows`, `packages/setu_android` |
 | Rust core | `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings`, `cargo test --locked` | `native/rust/setu_core` |
 | Dart API over the real Rust library | `cargo build --release --locked` (crate), then `dart test` | `packages/setu_core` (skips when the library is not built) |
 | Client widget tests | `flutter test` | `apps/client` |
@@ -22,7 +23,7 @@ Windows ↔ Android emulator; real phones; server WebSocket tests.
 
 | Device | OS | Monitors | Network | Status |
 |---|---|---|---|---|
-| Dev PC | Windows 10 Pro 22H2 (19045), i5-6200U, 12 GB | 1 | LAN | app runs (2026-12-08) |
+| Dev PC | Windows 10 Pro 22H2 (19045), i5-6200U, 12 GB | 2 (`SM_CMONITORS`, 2026-12-08) | LAN | app runs; probes: capture, input, 2 displays, discovery (2026-12-08) |
 | Emulator `nv_api36` | Android 16 (API 36), x86_64, **16 KB pages**, WHPX | — | NAT | AVD in `E:\DevTools\avd`; set `ANDROID_AVD_HOME` to it before `emulator -avd nv_api36` |
 | Windows 11 PC | Windows 11 | — | — | needed |
 | Android phones | 10, 12, 14, 15, 16, 17 | — | Wi-Fi, mobile data | needed |
@@ -42,6 +43,10 @@ Windows ↔ Android emulator; real phones; server WebSocket tests.
       (`zipalign -c -P 16` OK). (2026-12-08)
 - [ ] The APK installs and opens on an Android 8+ phone: launcher icon (themed icon on Android 13+),
       splash, home with the core greeting.
+- [ ] The home card "This PC" / "This phone" lists under "Supports" what the device really has:
+      Windows: Screen capture, Remote input, the right number of displays, Nearby discovery;
+      Android: Screen capture, Nearby discovery (Remote input arrives in P4). The footer count
+      matches the chips (displays are not counted).
 - [ ] `GET http://localhost:8080/health` returns 200 `{"status":"ok"}` (local Node 26 and Docker).
 - [ ] CI is green on GitHub.
 

@@ -60,6 +60,17 @@ void main() {
       expect(a, b);
       expect(a.hashCode, b.hashCode);
       expect(a, isNot(SetuCapabilities.none));
+      expect(
+        const SetuCapabilities(displayCount: 2),
+        isNot(const SetuCapabilities(displayCount: 1)),
+      );
+    });
+
+    test('lists LAN discovery but not the display count as features', () {
+      const caps = SetuCapabilities(lanDiscovery: true, displayCount: 3);
+
+      expect(caps.supported, ['lanDiscovery']);
+      expect(caps.toString(), 'SetuCapabilities(lanDiscovery; displays: 3)');
     });
   });
 }
