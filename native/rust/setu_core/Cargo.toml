@@ -1,0 +1,30 @@
+[package]
+name = "setu_core"
+version = "0.1.0"
+# 2021 matches the code flutter_rust_bridge 2.13 generates (ADR-0013).
+edition = "2021"
+rust-version = "1.100"
+description = "Setu (NearViewer) native core: crypto and hashing for the Flutter app through flutter_rust_bridge."
+publish = false
+
+[lib]
+# cdylib: Android and Windows (loaded by the Dart side); staticlib: iOS and macOS later.
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+# Pinned exactly: the Dart side (packages/setu_core) must use the same version (ADR-0013).
+flutter_rust_bridge = "=2.13.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
+# Our code has no unsafe; only the generated bridge module may (allowed in lib.rs).
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+# Small binaries first (AGENTS.md budgets); P14 may switch to fat LTO + codegen-units = 1.
+opt-level = "s"
+lto = "thin"
+strip = "symbols"

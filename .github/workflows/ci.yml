@@ -19,6 +19,10 @@ env:
   # = flutter.ndkVersion of the pinned Flutter; pre-installed because Flutter's Gradle plugin may fail
   # to auto-install it through the deprecated sdkmanager wrapper.
   ANDROID_NDK_VERSION: 28.2.13676358
+  # = native/rust/setu_core/rust-toolchain.toml. The Native Assets hook compiles setu_core inside
+  # every `flutter build` and `flutter test`, so each job that runs them needs this toolchain.
+  RUST_VERSION: 1.100.1
+  RUST_TARGETS: aarch64-linux-android armv7-linux-androideabi x86_64-linux-android x86_64-pc-windows-msvc x86_64-unknown-linux-gnu
 
 # Third-party actions are pinned to full commit SHAs (comment = release tag).
 jobs:
@@ -33,6 +37,9 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      - name: Rust toolchain (pinned)
+        shell: bash
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy,rustfmt --target $RUST_TARGETS
       - name: Resolve workspace (also generates l10n)
         run: flutter pub get
       - name: Format
@@ -44,6 +51,12 @@ jobs:
         run: dart test
       - name: Test setu_platform_interface
         working-directory: packages/setu_platform_interface
+        run: dart test
+      - name: Build setu_core for the host (used by its end-to-end test)
+        working-directory: native/rust/setu_core
+        run: cargo build --release --locked
+      - name: Test setu_core (Dart API through the real native library)
+        working-directory: packages/setu_core
         run: dart test
       - name: Test client
         working-directory: apps/client
@@ -67,6 +80,9 @@ jobs:
           cache: true
       - name: Install the pinned NDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;${ANDROID_NDK_VERSION}" > /dev/null
+      - name: Rust toolchain (pinned)
+        shell: bash
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy,rustfmt --target $RUST_TARGETS
       - run: flutter pub get
       - name: Build release APKs (one per ABI)
         working-directory: apps/client
@@ -86,6 +102,9 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
+      - name: Rust toolchain (pinned)
+        shell: bash
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy,rustfmt --target $RUST_TARGETS
       - run: flutter pub get
       - name: Build Windows release
         working-directory: apps/client
@@ -94,8 +113,28 @@ jobs:
         shell: pwsh
         run: |
           $dir = 'apps/client/build/windows/x64/runner/Release'
+          Get-ChildItem $dir -File | Format-Table Name, Length -AutoSize
+          foreach ($dll in 'setu_core.dll', 'msvcp140.dll', 'vcruntime140.dll', 'vcruntime140_1.dll') {
+            if (-not (Test-Path (Join-Path $dir $dll))) { throw "$dll missing from the bundle" }
+          }
           $bytes = (Get-ChildItem $dir -Recurse -File | Measure-Object Length -Sum).Sum
           'Release bundle: {0:N1} MB' -f ($bytes / 1MB)
+
+  rust:
+    name: Rust · fmt, clippy, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: native/rust/setu_core
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Rust toolchain (pinned)
+        shell: bash
+        run: rustup toolchain install "$RUST_VERSION" --profile minimal --component clippy,rustfmt --target $RUST_TARGETS
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
 
   server:
     name: Server · typecheck, test

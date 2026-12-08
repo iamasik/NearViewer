@@ -9,6 +9,7 @@
 #>
 [CmdletBinding()]
 param(
+  [switch]$SkipRust,
   [switch]$SkipDart,
   [switch]$SkipServer,
   [switch]$Android,   # also build a debug APK
@@ -36,12 +37,22 @@ function Invoke-Check {
   }
 }
 
+if (-not $SkipRust) {
+  $crate = 'native/rust/setu_core'
+  Invoke-Check 'cargo fmt' $crate { cargo fmt --check }
+  Invoke-Check 'cargo clippy' $crate { cargo clippy --all-targets --locked -- -D warnings }
+  Invoke-Check 'cargo test' $crate { cargo test --locked }
+  # Host library for the setu_core end-to-end Dart test (skipped there when missing).
+  Invoke-Check 'cargo build --release' $crate { cargo build --release --locked }
+}
+
 if (-not $SkipDart) {
   Invoke-Check 'flutter pub get' '.' { flutter pub get }
   Invoke-Check 'dart format' '.' { dart format --output=none --set-exit-if-changed apps/client/lib apps/client/test packages }
   Invoke-Check 'flutter analyze' '.' { flutter analyze }
   Invoke-Check 'test setu_protocol' 'packages/setu_protocol' { dart test }
   Invoke-Check 'test setu_platform_interface' 'packages/setu_platform_interface' { dart test }
+  Invoke-Check 'test setu_core' 'packages/setu_core' { dart test }
   Invoke-Check 'test client' 'apps/client' { flutter test }
 }
 

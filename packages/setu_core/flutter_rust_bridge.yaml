@@ -1,0 +1,7 @@
+# flutter_rust_bridge codegen config. Regenerate after changing native/rust/setu_core/src/api:
+#   cd packages/setu_core; flutter_rust_bridge_codegen generate
+rust_input: crate::api
+rust_root: ../../native/rust/setu_core/
+dart_output: lib/src/rust
+web: false
+dart_format_line_length: 80

@@ -1,7 +1,0 @@
-{
-  "@@locale": "bn",
-  "appTitle": "সেতু",
-  "homeTagline": "হালকা রিমোট ডেস্কটপ",
-  "homeEmptyBody": "আপনার নেটওয়ার্কের ডিভাইসগুলো এখানে দেখা যাবে।",
-  "homeFooter": "প্রোটোকল v{version} · {count, plural, =0{কোনো প্ল্যাটফর্ম ফিচার নেই} other{{count}টি প্ল্যাটফর্ম ফিচার}}"
-}

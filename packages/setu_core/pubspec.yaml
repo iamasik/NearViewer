@@ -1,0 +1,17 @@
+name: setu_core
+description: "Dart API of the Rust core (native/rust/setu_core), built by a Native Assets hook."
+publish_to: none
+version: 0.1.0
+resolution: workspace
+
+environment:
+  sdk: ^3.14.2
+
+# Every dependency needs an ADR in docs/DECISIONS.md (ADR-0013 for these).
+dependencies:
+  # Exact pins: must match the Rust crate's flutter_rust_bridge and the codegen version.
+  flutter_rust_bridge: 2.13.0
+  flutter_rust_bridge_hooks: 2.13.0
+
+dev_dependencies:
+  test: ^1.32.0
