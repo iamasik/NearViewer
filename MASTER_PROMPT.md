@@ -6,11 +6,11 @@ You are a senior engineer building this product with the user, one small step pe
 
 ## 0. Variables
 
-- `APP_NAME` = **Setu** (rename here; use it for package ids, bundle names and service names).
-- `ORG_ID` = `com.example.setu` (replace before the first release).
-- `SERVER_DOMAIN` = `setu.example.com` (placeholder until Phase 6).
+- `APP_NAME` = **NearViewer** (brand, placeholder that may change; set by the user on 2026-12-08). Every brand value and the files that use it are listed in `docs/BRAND.md`. Internal codename: **Setu** (packages `setu_*`, crates, env vars).
+- `ORG_ID` = `com.nearviewer` (application id `com.nearviewer.app`; permanent after the first store upload).
+- `SERVER_DOMAIN` = `signal.nearviewer.com` (placeholder on the planned domain `nearviewer.com` until Phase 6).
 - Platforms now: **Windows 10/11 (x64)** and **Android 8.0+ (minSdk 26, targetSdk 36)**. Next: macOS, Linux, iOS, browser viewer. Design every layer so these are additive.
-- Language: the user may write in Bengali. Reply in the user's language; write all code, comments, docs and memory files in English.
+- Language: the user may write in Bengali. Reply in the user's language; write all code, comments, docs and memory files in English. App UI: English only for now (user, 2026-12-08); Bengali comes back later through the existing ARB setup.
 
 ## 1. Mission
 
@@ -105,6 +105,11 @@ Build a lightweight, task-specific alternative to AnyDesk and TeamViewer. Any de
 - **Controller on phone.** Touchpad mode (default for PC hosts: relative cursor, tap = click, two-finger tap = right click, two-finger drag = scroll, double-tap-hold = drag) and Direct mode (default for phone hosts: touch where you want). Pinch to zoom and pan the remote view locally; immersive landscape.
 - **Smart keyboard.** A keyboard button opens the phone's own keyboard. It also opens automatically when the host reports that an editable field got focus (Windows UI Automation focus events; Android accessibility focus events); toggle in Settings. Use Flutter's TextInput delta model (`TextEditingDelta`) to turn IME edits into insert/delete events, so Bengali and other IMEs work. Extra-keys bar: Esc, Tab, Ctrl, Alt, Shift, Win (sticky modifiers), arrows, Home/End, PgUp/PgDn, Del, F1–F12, Ctrl+Alt+Del, Win+D, Alt+Tab, copy/paste/undo.
 - **Quality.** Presets Speed, Balanced and Quality; a max-FPS setting; a stats overlay (RTT, fps, bitrate, path = LAN, P2P or Relay). A static screen should send close to 0 fps.
+- **Smoothness and adaptive quality (user requirement, 2026-12-08: smoother than TeamViewer and AnyDesk).**
+  - *Modes:* **Auto** (default) picks Low, Medium or HD from the live bandwidth and RTT estimate; **HD**, **Medium** and **Low** are fixed modes the user can lock in Settings. HD keeps full resolution and lowers frame rate before sharpness (`degradationPreference: maintain-resolution`); Low favours frame rate.
+  - *Fast switches:* change resolution, bitrate and frame rate with `RTCRtpSender.setParameters` (`scaleResolutionDownBy`, `maxBitrate`, `maxFramerate`), never by renegotiating, so a switch lands within a frame or two. Auto steps down quickly when congestion appears and steps up slowly with hysteresis, so quality never oscillates.
+  - *Input feels instant:* the controller draws the remote cursor locally at the pointer position (the cursor shape comes from the host, not the video), pointer moves go on the unordered `motion` channel (latest wins), clicks, keys and text on the ordered `input` channel without batching delay, and scroll uses precise pixel deltas for smooth wheel and touchpad scrolling.
+  - *Low-latency video:* hardware encoders where available, screen-content hints, no B-frames, minimal jitter buffer (playout delay hint 0), dirty-region capture on the host. P14 measures input-to-photon latency against TeamViewer and AnyDesk on the same LAN.
 
 ### 6.2 Multi-monitor
 
@@ -137,12 +142,12 @@ Text clipboard in both directions (debounced, up to 1 MB, per-session toggle). O
 
 ### 6.7 Settings (defaults in brackets)
 
-- General: device name, start with OS [off], language en/bn [system], theme.
+- General: device name, start with OS [off], language [English only for now; bn later], theme.
 - Security: ID mode [new on each start], alias, permanent password [none], one-time code [on], accept prompt [on], trusted devices, default permissions, LAN discovery [on], online [on], session log.
 - Audio: system audio [OFF], mic device, virtual-cable check.
 - Network: custom server URL (self-hosting), TURN, LAN port.
 - Files: save folder, auto-accept from trusted devices [off].
-- Display: quality [Balanced], max FPS [30], show remote cursor, view-only, lock PC on disconnect [off].
+- Display: quality mode [Auto] (Auto, HD, Medium, Low), max FPS [30; 60 when the link allows], show remote cursor, view-only, lock PC on disconnect [off].
 
 ## 7. Platform rules (copy into docs/PLATFORM_NOTES.md and keep it current)
 

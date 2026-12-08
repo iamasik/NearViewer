@@ -1,28 +1,45 @@
-# Setu
+# NearViewer
 
-**Setu** (সেতু, "bridge") is a lightweight, task-specific alternative to AnyDesk and TeamViewer.
-Any device can view and control any other: PC→PC, PC→phone, phone→PC, phone→phone. It works on a
-local network with zero setup (auto-discovery, no internet needed) and over the internet by ID.
-Screen, audio, input and files flow **peer-to-peer**; our servers only introduce devices to each
-other and never store files, media, clipboard data or passwords.
+**NearViewer** (internal codename **Setu**, সেতু, "bridge") is a lightweight, task-specific
+alternative to AnyDesk and TeamViewer. Any device can view and control any other: PC→PC, PC→phone,
+phone→PC, phone→phone. It works on a local network with zero setup (auto-discovery, no internet
+needed) and over the internet by ID. Screen, audio, input and files flow **peer-to-peer**; our
+servers only introduce devices to each other and never store files, media, clipboard data or
+passwords. The brand and its domain (`nearviewer.com`) are placeholders: see
+[docs/BRAND.md](docs/BRAND.md).
 
 ## Status
 
-**Phase 0 — Foundation, in progress** (see [PROGRESS.md](PROGRESS.md)).
+**Phase 0, Foundation: in progress** (see [PROGRESS.md](PROGRESS.md)).
 
 | Piece | State |
 |---|---|
-| Flutter client (Windows + Android), en/bn, empty home screen | ✅ tests pass, Android debug APK builds; Windows build waits for VS Build Tools |
+| Flutter client (Windows + Android), English UI, home in the Figma design language | ✅ runs on Windows and Android; 7 widget tests |
+| Rust core `setu_core` through flutter_rust_bridge 2.13 (Native Assets) | ✅ greets on Windows and Android (16 KB aligned); Rust + Dart tests |
+| App icon, splash, brand ([docs/BRAND.md](docs/BRAND.md)) | ✅ "N Bridge" icon (adaptive + themed on Android, multi-size on Windows) |
 | `setu_protocol`, `setu_platform_interface` (pure Dart) | ✅ tested |
 | Signaling server `GET /health` (Node 26, Fastify) | ✅ tested locally and in Docker |
-| CI (GitHub Actions) | written; runs once the repo is on GitHub |
-| `setu_core` Rust hello, platform plugins | next steps (0.7, 0.8) |
+| CI (GitHub Actions: Dart, Rust, Android, Windows, server, Docker) | written; first run on the next push |
+| Platform plugins (`setu_windows`, `setu_android`) | next step (0.8) |
 
-Platforms now: Windows 10/11 (x64) and Android 8.0+. Planned: macOS, Linux, iOS, browser viewer.
+Platforms now: Windows 10/11 (x64) and Android 8.0 to 17. Planned: macOS, Linux, iOS, browser
+viewer (support matrix in [docs/PLATFORM_NOTES.md](docs/PLATFORM_NOTES.md)).
+
+## Screenshots
+
+| Windows 10 | Android 16 (emulator, 16 KB pages) |
+|---|---|
+| ![Windows home](docs/screenshots/windows-home.png) | ![Android home](docs/screenshots/android-home.png) |
+
+Design (Figma "App interface", target for the coming phases):
+[Android home](docs/design/android_home.png) · [Windows home](docs/design/windows_home.png) ·
+[Incoming request](docs/design/android_incoming_request.png) ·
+[Session](docs/design/android_session.png) · [Icon directions](docs/design/icon_directions.jpg)
 
 ## Planned features
 
-LAN auto-discovery (mDNS + UDP multicast) and manual IP · connect by 9-digit Setu ID or alias ·
+LAN auto-discovery (mDNS + UDP multicast) and manual IP · connect by 9-digit ID or alias ·
+quality modes Auto, HD, Medium and Low that switch instantly ·
 attended access, one-time codes, permanent passwords (OPAQUE), trusted devices · remote view and
 control with a smart phone keyboard (Bengali and any IME) · multi-monitor · peer-to-peer file transfer
 with resume · clipboard and chat · remote microphone and system audio · Windows unattended access ·
@@ -59,7 +76,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools\check.ps1
 | `docs/` | [Architecture](docs/ARCHITECTURE.md) · [Protocol](docs/PROTOCOL.md) · [Security](docs/SECURITY.md) · [Platform notes](docs/PLATFORM_NOTES.md) · [Decisions](docs/DECISIONS.md) · [Testing](docs/TESTING.md) · [Roadmap](docs/ROADMAP.md) |
 | `tools/` | bootstrap, dev-env and check scripts |
 
-## Working on Setu with an AI agent
+## Working on NearViewer with an AI agent
 
 `MASTER_PROMPT.md` is the scope; `AGENTS.md` the working rules; `PROGRESS.md` the checklist;
 `memory/` the agent's memory. Start each session by pasting [SESSION_PROMPT.md](SESSION_PROMPT.md)

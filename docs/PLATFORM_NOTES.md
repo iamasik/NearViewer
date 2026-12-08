@@ -2,6 +2,27 @@
 
 Copied from MASTER_PROMPT §7 and kept current. Add the date when you verify or change a rule.
 
+## Support matrix (user rule 10; verified 2026-12-08)
+
+Flutter 3.50 supports Android API 24 to 37, iOS 15 to 27, Windows 10 and 11 (x64, Arm64) and
+macOS 12 to 27 (Intel ends with macOS 26). Source: https://docs.flutter.dev/reference/supported-platforms
+
+| Platform | We support | Notes |
+|---|---|---|
+| Android | 8.0 (API 26) to 17 (API 37); phones and tablets; arm64-v8a, armeabi-v7a, x86_64 | minSdk 26 per MASTER_PROMPT; Flutter would allow 24 if the user ever wants Android 7 |
+| Windows | 10 22H2 and 11, x64 | Arm64 later (needs the `aarch64-pc-windows-msvc` Rust target) |
+| macOS (later) | 12 Monterey to newest | Apple Silicon first; Intel only while Flutter supports it |
+| iOS (later) | 15 to newest | Covers iPhone 6s/SE and newer |
+
+Store and platform standards we follow from the start (so publishing never needs a rewrite):
+- Android: adaptive + monochrome (themed) launcher icon; Android 12+ splash API; edge-to-edge
+  (enforced at targetSdk 35+); predictive back (`enableOnBackInvokedCallback`); 16 KB page-aligned
+  native libraries (required by Play for targetSdk 35+ apps since 2025-11-01; the Rust library is
+  linked with the NDK 28 clang through the build hook); no `com.example` ids.
+- Windows: PerMonitorV2 DPI manifest; version resource (product, publisher, version); multi-size
+  `.ico`; MSVC runtime shipped app-local (ADR-0012); code signing at release (P15).
+- Accessibility everywhere: text scaling, screen-reader labels, 4.5:1 contrast, reduce-motion.
+
 ## Android
 
 - targetSdk **36** (Google Play requirement since 31 August 2026), minSdk **26**. Prepare for

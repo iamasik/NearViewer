@@ -1,12 +1,12 @@
 # PROGRESS
-Current: P00 · Step 0.7 — Native toolchain online: Windows desktop run + `setu_core` Rust hello
+Current: P00 · Step 0.8 — Federated plugins `setu_windows` (C++) + `setu_android` (Kotlin) with Pigeon
 Needs user:
-1. **Before 0.7:** run `tools\bootstrap-admin.ps1` in an elevated PowerShell (Developer Mode, long
-   paths, Visual Studio 2022 Build Tools with C++), reboot if Windows asks, then restart VS Code.
-2. Confirm `APP_NAME` = Setu and `ORG_ID` = `com.example.setu` (placeholder until the first release),
-   or give new values. Server domain and Firebase stay placeholders until P6/P7.
-3. **Before 0.9:** create a GitHub repository (private is fine) and share its URL, or install and log
-   in to GitHub CLI, so CI can run.
+1. Review the Figma file "App interface" (Foundations: icon directions A/B/C; Android and Windows
+   screens; prototype flows) and send feedback. Pick an app icon direction (A "N Bridge" is applied).
+2. Optional: connect an Android phone with USB debugging on, for real-device tests and screenshots
+   (the API 36 emulator with 16 KB pages works on this PC).
+3. Before P15: buy `nearviewer.com` (placeholder today) and register the package `com.nearviewer.app`
+   for Android developer verification when it opens.
 
 ## P00 Foundation — in progress
 - [x] 0.1 Versions verified and pinned; monorepo + docs skeletons; agent workflow (AGENTS, CLAUDE,
@@ -19,9 +19,13 @@ Needs user:
       screen, widget tests; Android debug APK builds
 - [x] 0.5 Signaling server: Node 26 + Fastify + zod, `GET /health`, vitest, Dockerfile (container healthy)
 - [x] 0.6 CI workflow written: Dart checks, Android + Windows builds, server tests, Docker smoke test
-- [ ] 0.7 Native toolchain online (done when: `flutter doctor` shows no errors; `flutter run -d windows`
-      opens the home screen; `native/rust/setu_core` returns a greeting through flutter_rust_bridge
-      2.13 that the home screen shows on Windows and in the Android build; Rust unit test; CI Rust job)
+- [x] 0.7 Native toolchain online: `flutter doctor` clean; the Windows app runs; `setu_core` (Rust)
+      greets through flutter_rust_bridge 2.13 (Native Assets hook) on Windows and Android (16 KB
+      aligned); Rust unit tests; CI Rust job
+- [x] 0.7b User requests (2026-12-08): brand NearViewer (`com.nearviewer.app`, docs/BRAND.md);
+      Figma design (icon, tokens, screens, flows); realistic app icon + splash on Android and
+      Windows; animated home in the design language; English-only UI; screenshots; app-local MSVC
+      runtime; session plan/summary rules
 - [ ] 0.8 Federated plugins `setu_windows` (C++) + `setu_android` (Kotlin) with Pigeon, registered via
       `dartPluginClass` (done when: the home footer counts real capability flags on both platforms)
 - [ ] 0.9 Phase 0 acceptance (done when: CI is green on GitHub; P0 checklist in docs/TESTING.md passes;
@@ -30,9 +34,10 @@ Needs user:
 ## Later phases (split into steps when the phase starts; never start one without the user's OK)
 - [ ] P01 Identity & LAN discovery — two devices on one Wi-Fi see each other within 3 s; manual IP works
 - [ ] P02 LAN session — PC↔PC and PC↔phone connect with the internet off and show live RTT
-- [ ] P03 Screen streaming — all four directions show a live screen; LAN latency measured and logged
-- [ ] P04 Remote input & smart keyboard — Bengali typed on the phone appears in Notepad; PC taps,
-      scrolls and presses Back on a phone
+- [ ] P03 Screen streaming — all four directions show a live screen; quality Auto/HD/Medium/Low switches
+      without renegotiation; LAN latency measured and logged
+- [ ] P04 Remote input & smart keyboard — local cursor, instant clicks and keys, smooth pixel scrolling;
+      Bengali typed on the phone appears in Notepad; PC taps, scrolls and presses Back on a phone
 - [ ] P05 Security — wrong secrets always fail; a tampered fingerprint aborts; security checklist passes
 - [ ] P06 Online mode — a phone on mobile data controls a home PC by ID; works through TURN
 - [ ] P07 Accounts — after sign-in on two devices, each sees the other online and connects in one tap
@@ -42,5 +47,6 @@ Needs user:
 - [ ] P11 Audio — phone speech types through Win+H on the PC; system audio only when enabled
 - [ ] P12 Windows unattended — UAC and lock screen controllable; reconnects after reboot unattended
 - [ ] P13 Android stay-available — reachable for 8 h with the screen unlocked; clear messages otherwise
-- [ ] P14 Performance — report in docs/TESTING.md meets the budgets
+- [ ] P14 Performance — report in docs/TESTING.md meets the budgets; input-to-photon latency beats
+      TeamViewer and AnyDesk on the same LAN
 - [ ] P15 Release — clean install, upgrade and uninstall pass on Windows 10, 11 and Android

@@ -7,9 +7,12 @@
 | All local checks | `powershell -NoProfile -ExecutionPolicy Bypass -File tools\check.ps1` | dev machine |
 | Dart format + analyze | `dart format --output=none --set-exit-if-changed …`, `flutter analyze` | workspace root |
 | Pure Dart packages | `dart test` | `packages/setu_protocol`, `packages/setu_platform_interface` |
+| Rust core | `cargo fmt --check`, `cargo clippy --all-targets --locked -- -D warnings`, `cargo test --locked` | `native/rust/setu_core` |
+| Dart API over the real Rust library | `cargo build --release --locked` (crate), then `dart test` | `packages/setu_core` (skips when the library is not built) |
 | Client widget tests | `flutter test` | `apps/client` |
 | Server | `npm run typecheck`, `npm test` (vitest) | `server/signaling` (Node 26 via dev-env) |
-| CI | `.github/workflows/ci.yml` | GitHub Actions: checks, Android build, Windows build, server, Docker |
+| CI | `.github/workflows/ci.yml` | GitHub Actions: Dart checks, Rust, Android build, Windows build (checks the bundled DLLs), server, Docker |
+| Screenshots | `tools/screenshot.ps1 -Windows` / `-Android` | `docs/screenshots/` after every UI change |
 
 Planned unit tests (MASTER_PROMPT §11): protocol codecs, OPAQUE flow, resume logic, ID formatting,
 coordinate mapping, path sanitizer. Integration: two app instances on one Windows PC (loopback LAN);
@@ -19,7 +22,8 @@ Windows ↔ Android emulator; real phones; server WebSocket tests.
 
 | Device | OS | Monitors | Network | Status |
 |---|---|---|---|---|
-| Dev PC | Windows 10 Pro 22H2 (19045) | ? | LAN | toolchain installed 2026-12-08 |
+| Dev PC | Windows 10 Pro 22H2 (19045), i5-6200U, 12 GB | 1 | LAN | app runs (2026-12-08) |
+| Emulator `nv_api36` | Android 16 (API 36), x86_64, **16 KB pages**, WHPX | — | NAT | AVD in `E:\DevTools\avd`; set `ANDROID_AVD_HOME` to it before `emulator -avd nv_api36` |
 | Windows 11 PC | Windows 11 | — | — | needed |
 | Android phones | 10, 12, 14, 15, 16, 17 | — | Wi-Fi, mobile data | needed |
 
@@ -27,11 +31,17 @@ Windows ↔ Android emulator; real phones; server WebSocket tests.
 
 ### P0 Foundation
 
-- [ ] `tools\bootstrap-admin.ps1` ran in an elevated PowerShell; `flutter doctor` shows no errors for
-      Windows and Android.
-- [ ] `flutter run -d windows` (in `apps/client`) opens the Setu home screen; title "Setu".
-- [ ] Switching Windows display language to Bengali (or forcing `bn`) shows Bengali strings.
-- [ ] `flutter build apk --debug` succeeds; the APK installs and opens on an Android 8+ phone.
+- [x] `tools\bootstrap-admin.ps1` ran in an elevated PowerShell; `flutter doctor` shows no errors for
+      Windows and Android. (2026-12-08)
+- [x] `flutter run -d windows` (in `apps/client`) opens the home screen; title "NearViewer"; the core
+      card shows "Secure core ready · v0.1.0" and the greeting from Rust. (2026-12-08)
+- [ ] The Windows exe and taskbar show the NearViewer icon; the bundle holds `setu_core.dll` and the
+      three MSVC runtime DLLs, and it starts on a PC without Visual Studio.
+- [ ] The UI is English on every system language (English only for now, ADR-0014).
+- [x] `flutter build apk --debug` succeeds; `libsetu_core.so` is 16 KB aligned for arm64 and x86_64
+      (`zipalign -c -P 16` OK). (2026-12-08)
+- [ ] The APK installs and opens on an Android 8+ phone: launcher icon (themed icon on Android 13+),
+      splash, home with the core greeting.
 - [ ] `GET http://localhost:8080/health` returns 200 `{"status":"ok"}` (local Node 26 and Docker).
 - [ ] CI is green on GitHub.
 
@@ -53,3 +63,7 @@ Windows ↔ Android emulator; real phones; server WebSocket tests.
   uncompressed (AGP default, page-aligned for direct mmap). P14 option: `useLegacyPackaging = true`
   compresses native libs in the APK (smaller file, but they are extracted on install). flutter_webrtc
   will add its own libwebrtc per ABI, so track this number in every phase that adds native code.
+- 2026-12-08, step 0.7, Rust core (`setu_core` 0.1.0, release profile `opt-level=s`, thin LTO,
+  stripped): `libsetu_core.so` arm64-v8a 564 KB, armeabi-v7a 394 KB, x86_64 594 KB;
+  `setu_core.dll` 369 KB. Windows bundle adds `msvcp140.dll` 545 KB, `vcruntime140.dll` 122 KB,
+  `vcruntime140_1.dll` 49 KB (ADR-0012). App icon assets: adaptive layers 0.5 MB over all densities.

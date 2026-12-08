@@ -85,3 +85,65 @@ No native code is added, so APK/installer impact is small; P14 measures it.
 ## ADR-0010 · Developer tool telemetry off (2026-12-08)
 - **Decision:** `flutter --disable-analytics`, `dart --disable-analytics`; call the Android CLI with
   `--no-metrics`. Matches the product's no-telemetry stance; the user can re-enable at any time.
+
+## ADR-0011 · Brand placeholder NearViewer, internal codename Setu (2026-12-08)
+- **Context:** The user chose the brand **NearViewer** with the domain `nearviewer.com` as a
+  placeholder that may change. Google Play rejects `com.example` ids, and an application id becomes
+  permanent at the first upload.
+- **Decision:** User-visible values (name NearViewer, id `com.nearviewer.app`, `nearviewer.exe`,
+  publisher NearViewer) live in docs/BRAND.md, which lists every file that uses them: Dart
+  `Brand` constants, Android `strings.xml` + `build.gradle.kts`, and Windows CMake variables
+  (`APP_DISPLAY_NAME`, `APP_PUBLISHER`, `BINARY_NAME`) passed to `main.cpp` and `Runner.rc`.
+  Internal names stay Setu (`setu_*` packages and crates, `SETU_*` env vars).
+- **Consequences:** A rebrand is a checklist; internal code never churns. The brand is not
+  translated, so ARB files hold no app name.
+
+## ADR-0012 · Self-contained Windows bundle: app-local MSVC runtime (2026-12-08)
+- **Context:** User rule (AGENTS.md rule 9): installing our app must be enough. Flutter Windows
+  apps need `msvcp140.dll`, `vcruntime140.dll` and `vcruntime140_1.dll`; the Rust `cdylib` (MSVC
+  target) also links `vcruntime140.dll`. The Universal CRT is part of Windows 10 and 11.
+- **Decision:** `windows/CMakeLists.txt` copies exactly those three DLLs from the Visual Studio
+  redist folder (`InstallRequiredSystemLibraries` with `CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP`)
+  next to the exe in every build. The installer (P15) ships the bundle folder as is.
+- **Consequences:** About 0.7 MB more. App-local deployment is supported by Microsoft, but runtime
+  security fixes then reach users only through our updates: the P15 self-updater must ship new
+  runtime DLLs when the build machine's Visual Studio updates them.
+
+## ADR-0013 · flutter_rust_bridge 2.13 through Native Assets (build hooks) (2026-12-08)
+- **Context:** MASTER_PROMPT §3 puts `setu_core` behind flutter_rust_bridge 2.x. FRB 2.13.0
+  (stable, 2026-08-23; latest stable on 2026-12-08, 2.14 is in beta) offers two backends:
+  Cargokit (default; vendored scripts plus Gradle/CMake glue per platform) and Native Assets
+  (Dart build hooks, stable in Flutter 3.50, whose Windows template already installs hook output).
+- **Decision:** Native Assets. `packages/setu_core` is a pure Dart workspace package with the FRB
+  runtime, the generated bindings (`lib/src/rust/`, committed) and `hook/build.dart`, which builds
+  `native/rust/setu_core` with Cargo for the target platform during `flutter build`/`run`/`test`.
+  Its public API is `SetuCore` / `RustSetuCore`, so FRB types never reach features (tests use a
+  fake). The crate pins Rust 1.100.1 and its targets in `rust-toolchain.toml` (the hook requires
+  an exact channel and refuses unlisted targets); release profile `opt-level = "s"`, thin LTO,
+  stripped. Edition 2021 matches the generated code. Codegen 2.13.0 is installed with
+  `cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked`.
+- **Dependencies:** Dart: `flutter_rust_bridge` 2.13.0 (MIT), `flutter_rust_bridge_hooks` 2.13.0
+  (MIT), transitively `native_toolchain_rust` 1.1.2 (MIT), `hooks`/`code_assets` (BSD-3, Dart
+  team), `toml`, `petitparser` (MIT). Rust: `flutter_rust_bridge` 2.13.0 (MIT) with 83 crates in
+  the graph, all MIT, Apache-2.0, BSD, Zlib or Unlicense (checked with `cargo metadata`).
+  Maintenance: FRB releases monthly (2.13 betas June to August 2026, 2.14 betas since September).
+  Platforms: Android, iOS, Windows, macOS, Linux (no web; `web: false`).
+- **Size:** `setu_core.dll` = 369 KB (release Rust, Windows x64). Android `.so` sizes: TESTING.md.
+- **Consequences:** No platform folders or vendored scripts; the 16 KB page alignment and the
+  Android API level are handled by `native_toolchain_rust` with the NDK clang. Every machine that
+  builds the app (CI included) needs rustup, Rust 1.100.1 and the listed targets; the first build
+  per target is slow. After changing the Rust API run `flutter_rust_bridge_codegen generate` in
+  `packages/setu_core` and commit the output. If the hook backend breaks, Cargokit is the fallback.
+
+## ADR-0014 · English-only UI for now; design system from Figma (2026-12-08)
+- **Context:** The user asked for English text only for now. The design lives in the Figma file
+  "App interface" (Foundations, Android and Windows pages; prototype flows). MASTER_PROMPT asked
+  for en + bn from day one.
+- **Decision:** Ship only `app_en.arb`; keep gen-l10n and ARB keys so Bengali (or any language)
+  returns by adding one file. Theme = Figma colour tokens as `NvColors` (ThemeExtension) mapped
+  onto Material 3 roles; type scale, radii and motion tokens from Foundations; platform fonts only
+  (no bundled font files, rule 1). Animations run once (entrances, a discovery pulse that rests
+  after three sweeps), honour the OS reduce-motion setting, and never loop while idle.
+- **Consequences:** The bn widget tests were removed; `buildSetuTheme(bengali: true)` keeps the
+  Bengali line heights ready. Design previews are exported to `docs/design/`; the app adopts each
+  screen of the design in the phase that makes it real (unsupported parts stay hidden).
