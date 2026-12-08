@@ -15,6 +15,9 @@ comments, docs, commit messages and memory in English. The app UI is **English o
 5. For this step only: `MASTER_PROMPT.md` §3 (stack), §7 (platform rules), §8 (layout);
    `docs/DECISIONS.md` (ADR-0007, 0013); `packages/README.md`; `docs/BRAND.md`.
 
+Before the plan: if `git status -sb` shows `main` ahead of `origin/main`, the last push failed on a
+stale GitHub login (PROGRESS.md "Needs user" 0). Ask the user to fix the login, then `git push`.
+
 Then post the **session plan** in Bengali (AGENTS.md "Session start" step 3): where we are, numbered
 steps with time estimates, the total, and what the user will see at the end.
 

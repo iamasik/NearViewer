@@ -1,6 +1,10 @@
 # PROGRESS
 Current: P00 · Step 0.8 — Federated plugins `setu_windows` (C++) + `setu_android` (Kotlin) with Pigeon
 Needs user:
+0. **GitHub push is blocked** by a stale stored login ("Invalid username or token"). Remove the
+   `git:https://github.com` entries in Windows Credential Manager (Control Panel → Credential Manager
+   → Windows Credentials), then run `git push -u origin main` in the repo (a GitHub sign-in window
+   opens) or ask the agent to push. The 3 commits of session P00-S2 are waiting locally.
 1. Review the Figma file "App interface" (Foundations: icon directions A/B/C; Android and Windows
    screens; prototype flows) and send feedback. Pick an app icon direction (A "N Bridge" is applied).
 2. Optional: connect an Android phone with USB debugging on, for real-device tests and screenshots
