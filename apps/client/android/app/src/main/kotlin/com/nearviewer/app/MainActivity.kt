@@ -1,4 +1,4 @@
-package com.example.setu
+package com.nearviewer.app
 
 import io.flutter.embedding.android.FlutterActivity
 

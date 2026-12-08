@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Brand colours for the launch screen (Figma tokens bg/canvas and accent/primary). -->
+<resources>
+    <color name="splash_background">#F4F6FA</color>
+    <color name="splash_glyph">#0A7A73</color>
+</resources>

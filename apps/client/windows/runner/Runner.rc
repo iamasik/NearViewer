@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "Setu" "\0"
+            VALUE "CompanyName", APP_PUBLISHER "\0"
+            VALUE "FileDescription", APP_DISPLAY_NAME "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "setu" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "setu.exe" "\0"
-            VALUE "ProductName", "Setu" "\0"
+            VALUE "InternalName", APP_BINARY_NAME "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 " APP_PUBLISHER ". All rights reserved." "\0"
+            VALUE "OriginalFilename", APP_BINARY_NAME ".exe" "\0"
+            VALUE "ProductName", APP_DISPLAY_NAME "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

@@ -2,9 +2,11 @@
 cmake_minimum_required(VERSION 3.14)
 project(setu LANGUAGES CXX)
 
-# The name of the executable created for the application. Change this to change
-# the on-disk name of your application.
-set(BINARY_NAME "setu")
+# Brand values (docs/BRAND.md); the brand may change, so they live only here for Windows.
+# BINARY_NAME is the on-disk name of the executable (`flutter run` reads it from this file).
+set(BINARY_NAME "nearviewer")
+set(APP_DISPLAY_NAME "NearViewer")
+set(APP_PUBLISHER "NearViewer")
 
 # Explicitly opt in to modern CMake behaviors to avoid warnings with recent
 # versions of CMake.
@@ -86,6 +88,18 @@ if(PLUGIN_BUNDLED_LIBRARIES)
     DESTINATION "${INSTALL_BUNDLE_LIB_DIR}"
     COMPONENT Runtime)
 endif()
+
+# Ship the MSVC C++ runtime next to the exe ("app-local") so users never install the Visual C++
+# Redistributable (AGENTS.md rule 9). Flutter needs these three DLLs; the UCRT is part of Windows 10+.
+set(CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS_SKIP TRUE)
+set(CMAKE_INSTALL_UCRT_LIBRARIES FALSE)
+include(InstallRequiredSystemLibraries)
+foreach(runtime_lib IN LISTS CMAKE_INSTALL_SYSTEM_RUNTIME_LIBS)
+  get_filename_component(runtime_name "${runtime_lib}" NAME)
+  if(runtime_name MATCHES "^(msvcp140|vcruntime140|vcruntime140_1)\.dll$")
+    install(FILES "${runtime_lib}" DESTINATION "${INSTALL_BUNDLE_LIB_DIR}" COMPONENT Runtime)
+  endif()
+endforeach()
 
 # Copy the native assets provided by the hook/build.dart from all packages.
 set(NATIVE_ASSETS_DIR "${PROJECT_BUILD_DIR}native_assets/windows/")

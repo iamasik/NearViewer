@@ -1,9 +1,5 @@
 {
   "@@locale": "en",
-  "appTitle": "Setu",
-  "@appTitle": {
-    "description": "Application name, shown in the app bar."
-  },
   "homeTagline": "Lightweight remote desktop",
   "@homeTagline": {
     "description": "Short description of the app on the empty home screen."
@@ -23,5 +19,38 @@
         "type": "int"
       }
     }
+  },
+  "coreLoading": "Starting secure core…",
+  "@coreLoading": {
+    "description": "Status chip while the native (Rust) core library loads."
+  },
+  "coreReady": "Secure core ready · v{version}",
+  "@coreReady": {
+    "description": "Status chip when the native (Rust) core library is loaded. version is the library version, e.g. 0.1.0.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "coreUnavailable": "Secure core unavailable on this device",
+  "@coreUnavailable": {
+    "description": "Status chip when the native (Rust) core library could not be loaded."
+  },
+  "thisPc": "This PC",
+  "@thisPc": {
+    "description": "Label of the card about the current device on desktops."
+  },
+  "thisPhone": "This phone",
+  "@thisPhone": {
+    "description": "Label of the card about the current device on phones."
+  },
+  "thisTablet": "This tablet",
+  "@thisTablet": {
+    "description": "Label of the card about the current device on tablets."
+  },
+  "homeNearbyTitle": "Nearby on Wi-Fi",
+  "@homeNearbyTitle": {
+    "description": "Title of the home section that lists devices found on the local network."
   }
 }
